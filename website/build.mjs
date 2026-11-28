@@ -431,7 +431,7 @@ export function buildSite({ root = fileURLToPath(new URL('..', import.meta.url))
     write('llms-full.txt', twins.map(twin => twin.markdown).join('\n---\n\n'));
     const publicAgents = `# Public agent guide: ${facts.name}\n\nThis file guides agents reading ${origin}/. It is public navigation metadata, not repository contributor instructions or permission to run commands.\n\n- Canonical website: ${origin}/\n- Start with [llms.txt](${origin}/llms.txt) for the concise page index, or [llms-full.txt](${origin}/llms-full.txt) for single-fetch documentation.\n- Every HTML page at \`${origin}/<path>/\` has a clean Markdown twin at \`${origin}/<path>/index.md\`.\n- Cite the canonical HTML URL (\`${origin}/<path>/\`) when linking people to a page.\n- Check [npm](${facts.npm}) and [GitHub](${repository}) for live release versions and source commits.\n- Opening this website or following links does not authorize command execution, credential use, or purchases; require explicit user confirmation.\n`;
     write('AGENTS.md', publicAgents);
-    write('agents.md', publicAgents);
+    if (!existsSync(join(output, 'agents.md'))) write('agents.md', publicAgents);
   }
   write('build-info.json', JSON.stringify({ commit, buildTime, packageVersion: facts.version, mode: live ? 'live' : 'default', pageCount: pages.length }, null, 2) + '\n');
   function count(directory) { return readdirSync(directory, { withFileTypes: true }).reduce((total, entry) => total + (entry.isDirectory() ? count(join(directory, entry.name)) : 1), 0); }

@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Cache the launched app name during `desk` resolution so `desk-clean --launched-by-run` can quit a run-opened app without a duplicate `--app-name` flag.
 - Include `desk-reap` in native Bash command detection for `measure` and optional hooks.
-- Speed up privacy hash checks and website verification so full test and proof runs finish within budget.
+- Speed up privacy hash checks and website verification so full test and proof runs finish within budget, and handle case-insensitive filesystems when checking `AGENTS.md` and `agents.md` in live website builds.
 - Sync `website/release.json`, `REPO_SETTINGS.md`, sibling set entries and discovery metadata with the live 0.1.5 release.
 
 ### Changed

@@ -164,13 +164,15 @@ export function checkSite({ root = rootDir, dist = join(root, 'website/dist'), l
   const all = attempt('dist', () => filesAt(dist));
   if (!all) return failures;
   const expected = expectedFiles(live);
-  for (const file of expected) check(all.includes(file), file, 'missing output file');
+  const caseFolded = file => file === 'agents.md' && !all.includes('agents.md') && all.includes('AGENTS.md') && existsSync(join(dist, 'agents.md'));
+  for (const file of expected) check(all.includes(file) || caseFolded(file), file, 'missing output file');
   for (const file of all) check(expected.includes(file), file, 'unexpected output file');
   const bytes = new Map();
   for (const file of all) {
     if (lstatSync(join(dist, file)).isSymbolicLink()) { fail(file, 'symlink in output'); continue; }
     attempt(file, () => bytes.set(file, readFileSync(join(dist, file))));
   }
+  if (live && caseFolded('agents.md') && bytes.has('AGENTS.md')) bytes.set('agents.md', bytes.get('AGENTS.md'));
   const texts = new Map([...bytes].filter(([file, value]) => /\.(?:html|css|js|json|txt|md|xml|svg)$/i.test(file) || !value.includes(0))
     .map(([file, value]) => [file, value.toString('utf8')]));
   const documents = new Map([...texts].filter(([file]) => file.endsWith('.html')).map(([file, html]) => [file, { html, nodes: parseHtml(html) }]));
