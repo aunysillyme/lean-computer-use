@@ -3,7 +3,18 @@ import { readFileSync, lstatSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-export const digest = value => createHash('sha256').update(value).digest('hex');
+const digestCache = new Map();
+export const digest = value => {
+  if (typeof value === 'string') {
+    const cached = digestCache.get(value);
+    if (cached !== undefined) return cached;
+    const hex = createHash('sha256').update(value).digest('hex');
+    if (digestCache.size >= 262144) digestCache.clear();
+    digestCache.set(value, hex);
+    return hex;
+  }
+  return createHash('sha256').update(value).digest('hex');
+};
 export const tokens = value => value.toLowerCase().split(/[^a-z0-9_.@~\/\p{L}\p{N}\p{S}-]+/u).map(part => part.replace(/^\.+|\.+$/g, '')).filter(Boolean);
 const gitArgs = ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.untrackedCache=false'];
 export function git(root, args) {
@@ -29,14 +40,32 @@ export function compileTerms(text) {
 export function termHashes(text) {
   return [...new Set(compileTerms(text).plain.map(line => digest(tokens(line).join(' '))))].sort();
 }
+const matchCache = new WeakMap();
 export function hashMatches(text, hashes) {
+  if (!hashes || !hashes.size) return false;
+  let perSet = matchCache.get(hashes);
+  if (perSet !== undefined) {
+    const cached = perSet.get(text);
+    if (cached !== undefined) return cached;
+  } else {
+    perSet = new Map();
+    matchCache.set(hashes, perSet);
+  }
   const parts = tokens(text);
-  for (let i = 0; i < parts.length; i++) {
+  const seen = new Set();
+  let matched = false;
+  for (let i = 0; i < parts.length && !matched; i++) {
+    let gram = '';
     for (let size = 1; size <= 4 && i + size <= parts.length; size++) {
-      if (hashes.has(digest(parts.slice(i, i + size).join(' ')))) return true;
+      gram = size === 1 ? parts[i] : `${gram} ${parts[i + size - 1]}`;
+      if (seen.has(gram)) continue;
+      seen.add(gram);
+      if (hashes.has(digest(gram))) { matched = true; break; }
     }
   }
-  return false;
+  if (perSet.size >= 4096) perSet.clear();
+  perSet.set(text, matched);
+  return matched;
 }
 export function scanTerms(root, options = {}) {
   const hashPath = options.hashPath || 'test/terms.private.sha256';

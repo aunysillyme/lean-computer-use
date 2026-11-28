@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { refresh } from '../scripts/refresh-proof-branch.mjs';
+import { refresh, repoApiUrl } from '../scripts/refresh-proof-branch.mjs';
 
 const content = { 'proof/results.json': 'new proof', 'README.md': 'new readme', 'website/mock/index.html': 'new mock' };
 function fixture({ moved = false, manual = false } = {}) {
@@ -36,5 +36,16 @@ test('refresh refuses a manual branch or a moved default branch without changing
     const { api, calls } = fixture(options);
     await assert.rejects(refresh({ api, baseBranch: 'main', baseSha: 'main-sha', content }));
     assert.ok(!calls.some(call => call.path === '/git/refs/heads/automation/refresh-proof'));
+  }
+});
+
+test('repoApiUrl confines requests to api.github.com and the target repository', () => {
+  assert.equal(repoApiUrl('aunysillyme/lean-computer-use', '/pulls?state=open').href,
+    'https://api.github.com/repos/aunysillyme/lean-computer-use/pulls?state=open');
+  for (const badRepo of ['', 'evil.com/x/y', '../escape', 'https://evil.example/repo']) {
+    assert.throws(() => repoApiUrl(badRepo, ''));
+  }
+  for (const badEndpoint of ['//evil.example/pwn', '/../other', 'http://evil.example']) {
+    assert.throws(() => repoApiUrl('aunysillyme/lean-computer-use', badEndpoint));
   }
 });

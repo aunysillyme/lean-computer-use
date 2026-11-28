@@ -104,14 +104,11 @@ test('website test sources contain no revision lookup tokens', () => {
 function red(name, mutate, diagnostic, { live = false, options = {} } = {}) {
   test(`RED ${name}; restoring the output passes`, t => {
     const dir = fixture(t, live);
-    const original = join(work, `original-${Math.random().toString(16).slice(2)}`);
-    cpSync(dir, original, { recursive: true });
     mutate(dir);
     const findings = run(dir, { live, ...options });
     assert.ok(findings.some(finding => diagnostic.test(finding)), findings.join('\n'));
-    rmSync(dir, { recursive: true });
-    cpSync(original, dir, { recursive: true });
-    rmSync(original, { recursive: true });
+    rmSync(dir, { recursive: true, force: true });
+    cpSync(sources[live ? 'live' : 'default'], dir, { recursive: true });
     assert.deepEqual(run(dir, { live }), []);
   });
 }

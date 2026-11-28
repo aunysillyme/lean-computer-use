@@ -48,7 +48,7 @@ The installer never installs third-party tools, runs vendor logins, or changes g
 
 `--with-hooks` backs up `settings.json`, preserves all other keys and registrations, and adds marked entries idempotently, including the cleanup entries for SubagentStop, Stop and SessionEnd and the stop gate entries (see [cleanup](cleanup.md)). The manifest records whether the stop gate was chosen, and `doctor` expects that set.
 MCP native tools and Bash have separate matchers.
-The Bash handler checks that the first word of a command segment is `desk`, `desk-read` or `desk-clean` before it applies native behavior.
+The Bash handler checks that the first word of a command segment is `desk`, `desk-read`, `desk-clean` or `desk-reap` before it applies native behavior.
 Uninstall removes only entries carrying this install's marker.
 If the snippet was pasted manually, inspect the printed manual steps and remove only those pasted entries yourself.
 

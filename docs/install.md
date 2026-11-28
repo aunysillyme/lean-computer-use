@@ -47,7 +47,7 @@ Review the [brief template](../briefs/desk-brief.md) before handing an agent an 
 
 ## Other hosts
 
-Copy `skills/lean-computer-use/` to the host's documented skill directory and point its runner at the desk tools.
+For other skill-reading hosts such as Codex, Cursor and Gemini (via Antigravity CLI), copy `skills/lean-computer-use/` to the host's documented skill directory and point its runner at the desk tools.
 Copy `briefs/desk-brief.md` into that skill directory as `desk-brief.md`.
 The automatic installation target is Claude Code.
 

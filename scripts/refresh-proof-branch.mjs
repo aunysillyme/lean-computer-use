@@ -48,12 +48,31 @@ export async function refresh({ api, baseBranch, baseSha, content }) {
   return { changed: true, sha: commit.sha };
 }
 
+export function repoApiUrl(repo, endpoint) {
+  if (typeof repo !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo) || repo.includes('..')) {
+    throw Error('Invalid GITHUB_REPOSITORY format.');
+  }
+  if (typeof endpoint !== 'string' || endpoint && !endpoint.startsWith('/') || endpoint.startsWith('//') || endpoint.includes('..')) {
+    throw Error('Invalid GitHub API endpoint.');
+  }
+  const prefix = `/repos/${repo}`;
+  const url = new URL(`${prefix}${endpoint}`, 'https://api.github.com');
+  if (url.origin !== 'https://api.github.com' || url.pathname !== prefix && !url.pathname.startsWith(`${prefix}/`)) {
+    throw Error('Refusing request outside repository API scope.');
+  }
+  return url;
+}
+
+const cleanLog = value => String(value ?? '').replace(/[\r\n\u0000-\u001f\u007f]+/g, ' ').trim();
+
 async function main() {
-  const base = `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}`;
+  const repo = process.env.GITHUB_REPOSITORY || '';
+  repoApiUrl(repo, '');
   const headers = { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json',
     'x-github-api-version': '2022-11-28', 'content-type': 'application/json' };
   async function api(endpoint, method = 'GET', body) {
-    const response = await fetch(`${base}${endpoint}`, { method, headers,
+    const url = repoApiUrl(repo, endpoint);
+    const response = await fetch(url, { method, headers,
       body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(30000) });
     if (!response.ok) throw Object.assign(Error(`GitHub ${method} ${endpoint}: ${response.status} ${await response.text()}`), { status: response.status });
     return response.status === 204 ? null : response.json();
@@ -63,7 +82,7 @@ async function main() {
   const content = Object.fromEntries(await Promise.all(files.map(async path => [path, await readFile(path, 'utf8')])));
   const result = await refresh({ api, baseBranch: repository.default_branch, baseSha, content });
   if (!result.changed) return;
-  const owner = process.env.GITHUB_REPOSITORY.split('/')[0];
+  const owner = repo.split('/')[0];
   const prs = await api(`/pulls?state=open&head=${encodeURIComponent(`${owner}:${branch}`)}`);
   if (!prs.length) {
     try {
@@ -71,7 +90,8 @@ async function main() {
         body: 'Refresh package receipts, README proof and the saved website mock. Test receipts keep their dates.\n\nThe maintainer reviews and runs the required checks before merging.' });
     } catch (error) {
       if (error.status !== 403 || !/not permitted to create or approve pull requests/.test(error.message)) throw error;
-      console.log(`::warning title=Proof refresh ready::Open a pull request from ${branch}: ${repository.html_url}/compare/${repository.default_branch}...${branch}`);
+      const baseBranch = cleanLog(repository.default_branch);
+      console.log(`::warning title=Proof refresh ready::Open a pull request from ${branch}: https://github.com/${repo}/compare/${encodeURIComponent(baseBranch)}...${branch}`);
     }
   }
 }

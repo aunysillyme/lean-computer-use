@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Cache the launched app name during `desk` resolution so `desk-clean --launched-by-run` can quit a run-opened app without a duplicate `--app-name` flag.
+- Include `desk-reap` in native Bash command detection for `measure` and optional hooks.
+- Speed up privacy hash checks and website verification so full test and proof runs finish within budget.
+- Sync `website/release.json`, `REPO_SETTINGS.md`, sibling set entries and discovery metadata with the live 0.1.5 release.
+
 ### Changed
 
 - Release builds are kept for 7 days instead of 1, so a publish approval given later than a day still finds the package.
@@ -92,7 +99,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Installer, owned-file uninstall, environment doctor and transcript measurement.
 - Package proof, privacy checks and repository workflows.
 
-[Unreleased]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.1...v0.1.2

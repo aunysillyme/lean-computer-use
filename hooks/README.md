@@ -12,7 +12,7 @@ Claude Code calls a self-locating shell shim with a JSON payload on stdin. The s
 | `touch_hook.sh` | PostToolUse for native MCP tools | Records desktop actions and successful releases per session and subagent; always exits 0 |
 | `stop_gate.sh` | Stop and SubagentStop (matcher `desk-runner`) | Blocks once per held stretch with the release tool and the `keep` command; always exits 0 |
 
-MCP matchers cover `mcp__computer-use__.*` and `mcp__cua-driver__.*`. Bash has its own registration. The scripts match `desk`, `desk-read` and `desk-clean` only when one is the first word of a command segment. Quoted arguments and unrelated shell commands stay outside that match. Here-document payloads are ignored.
+MCP matchers cover `mcp__computer-use__.*` and `mcp__cua-driver__.*`. Bash has its own registration. The scripts match `desk`, `desk-read`, `desk-clean` and `desk-reap` only when one is the first word of a command segment. Quoted arguments and unrelated shell commands stay outside that match. Here-document payloads are ignored.
 
 ## State and closed loop
 

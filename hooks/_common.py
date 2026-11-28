@@ -12,7 +12,7 @@ from pathlib import Path
 
 NATIVE = re.compile(r"^mcp__(?:computer-use|cua-driver)__(.+)$")
 PROBES = {"list_apps", "list_windows", "launch_app", "end_session", "status", "list_tools"}
-DESK_COMMANDS = {"desk", "desk-read", "desk-clean"}
+DESK_COMMANDS = {"desk", "desk-read", "desk-clean", "desk-reap"}
 
 
 def target_key(value):
@@ -85,7 +85,7 @@ def native_call(payload):
     probes = [Path(part[0]).name == "desk" and len(part) > 2 and part[2] in PROBES
               for part in calls]
     return {"probe": all(probes),
-            "read": any(Path(part[0]).name in {"desk-read", "desk-clean"} for part in calls),
+            "read": any(Path(part[0]).name in {"desk-read", "desk-clean", "desk-reap"} for part in calls),
             "batch": chained and len(calls) >= 2,
             "target": target_key(calls[0][1] if len(calls[0]) > 1 else None)}
 
@@ -116,7 +116,7 @@ def failed(payload):
             for key in ("exit_code", "exitCode", "exit_status", "returncode"):
                 if isinstance(response.get(key), int) and response[key] != 0:
                     return True
-            if re.match(r"^\s*desk(?:-read|-clean)?\s*:", str(response.get("stderr", "")), re.I):
+            if re.match(r"^\s*desk(?:-read|-clean|-reap)?\s*:", str(response.get("stderr", "")), re.I):
                 return True
     text = response_text(response).lstrip()
     return bool(re.match(r"error\b", text, re.I))

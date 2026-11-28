@@ -250,7 +250,7 @@ class HookContracts(unittest.TestCase):
         self.assertTrue(self.nudge().stdout)
 
     def test_batch_filtered_read_and_cleanup_reset_streak(self):
-        for index, command in enumerate(("desk-read com.example.app AXStaticText", "desk-clean com.example.app")):
+        for index, command in enumerate(("desk-read com.example.app AXStaticText", "desk-clean com.example.app", "desk-reap cleanup --apply")):
             options = {"session": f"reset-{index}"}
             self.nudge(**options)
             self.assertTrue(self.nudge(**options).stdout)

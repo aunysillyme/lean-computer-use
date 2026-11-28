@@ -77,7 +77,7 @@ The main session opens the preserved read to check the requested value.
 The runner calls `desk-clean` and checks whether Calculator is running again.
 Use the [brief template](briefs/desk-brief.md) to specify the bundle ID (an app's identifier, for example com.apple.calculator), approved actions, evidence handoff and stopping bound.
 
-Other hosts: manually copy `skills/lean-computer-use/` to your host's documented skill directory and connect its app runner to the desk tools.
+Other hosts (such as Codex, Cursor and Gemini (via Antigravity CLI)): manually copy `skills/lean-computer-use/` to your host's documented skill directory and connect its app runner to the desk tools.
 Copy `briefs/desk-brief.md` into that skill directory as `desk-brief.md`.
 
 <!-- set:start -->
@@ -93,6 +93,7 @@ Copy `briefs/desk-brief.md` into that skill directory as `desk-brief.md`.
 | **lean-computer-use** | Background Mac computer control for AI agents: desk tools, a fresh runner subagent, retry guards and a transcript token meter, installed with one command |
 | [decompose](https://github.com/aunysillyme-dev/aunx-decompose) | Task planner and wave checker for AI coding agents: splits prompts into checkable units and parallel waves, rejecting cycles and overlapping writes |
 | [aunx-skills](https://github.com/aunysillyme-dev/aunx-skills) | Ten standalone agent skills for Claude Code, Codex, Cursor and Gemini CLI: full output keeper, number guard, docs fetch ladder, rename sweep and more |
+| [stack](https://github.com/aunysillyme-dev/stack) | AI tools list for everything you build with AI: curated stacks of tools, models and workflows as open JSON. Video and design live, more coming. |
 <!-- set:end -->
 
 ## Install where you work
@@ -174,9 +175,9 @@ The npm package includes the receipts and proof scripts; regeneration uses the s
 <!-- proof:start -->
 | Measurement | Value | Measured | Expires |
 |---|---|---|---|
-| Runtime dependencies | 0 packages | 2026-11-10 | 2027-02-08 |
-| Fixture main median | 200 tokens | 2026-11-10 | 2027-02-08 |
-| Documented desk exits covered | 11 exit codes | 2026-11-10 | 2027-02-08 |
+| Runtime dependencies | 0 packages | 2026-11-28 | 2027-02-26 |
+| Fixture main median | 200 tokens | 2026-11-28 | 2027-02-26 |
+| Documented desk exits covered | 11 exit codes | 2026-11-28 | 2027-02-26 |
 <!-- proof:end -->
 
 ## Common questions

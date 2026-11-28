@@ -123,6 +123,13 @@ export function checkCopyPins({ root = rootDir, html } = {}) {
   return failures;
 }
 
+let cachedTermsRaw = '', cachedTermsSet = null;
+let cachedRootKey = '', cachedRootBundle = null;
+function rootSignature(root) {
+  const tracked = ['package.json', 'REPO_SETTINGS.md', 'README.md', 'proof/results.json', 'website/tools.json', 'website/mock/index.html', 'website/pins.json'];
+  return root + '|' + tracked.map(f => { try { const s = lstatSync(join(root, f)); return `${s.mtimeMs}:${s.size}`; } catch { return 'x'; } }).join(',');
+}
+
 export function checkSite({ root = rootDir, dist = join(root, 'website/dist'), live = false,
   now = new Date().toISOString(), termsFile = join(root, 'test/terms.private.sha256') } = {}) {
   const failures = [];
@@ -131,9 +138,20 @@ export function checkSite({ root = rootDir, dist = join(root, 'website/dist'), l
   const attempt = (file, action) => { try { return action(); } catch (error) { fail(file, error.message); } };
   const timestamp = Date.parse(now);
   check(Number.isFinite(timestamp), 'clock', 'invalid --now date');
-  const facts = attempt('facts', () => loadFacts(root));
+  const sig = rootSignature(root);
+  const bundle = attempt('facts', () => {
+    if (sig === cachedRootKey && cachedRootBundle) return cachedRootBundle;
+    const loaded = loadFacts(root);
+    const pins = checkCopyPins({ root }).map(message => `pins: ${message}`);
+    const ev = commandEvidence(root, loaded.tools);
+    const mockBytes = withoutSourceCommit(readFileSync(join(root, 'website/mock/index.html')));
+    cachedRootKey = sig;
+    cachedRootBundle = { facts: loaded, pins, evidence: ev, mockBytes };
+    return cachedRootBundle;
+  });
+  const facts = bundle?.facts;
   if (!facts) return failures;
-  failures.push(...checkCopyPins({ root }).map(message => `pins: ${message}`));
+  failures.push(...bundle.pins);
   const allowedSameAs = new Set([...projectUrls, ...personSameAs]);
   const jsonUrls = new Set([...projectUrls, ...pages.map(page => origin + page.route)]);
   const collectUrls = (value, key = '') => {
@@ -189,7 +207,7 @@ export function checkSite({ root = rootDir, dist = join(root, 'website/dist'), l
       jsonPolicy(file, child, key);
     }
   }
-  const evidence = attempt('commands', () => commandEvidence(root, facts.tools));
+  const evidence = bundle.evidence;
   const tools = new Map(facts.tools.map(tool => [tool.id, []]));
   for (const [file, { html, nodes }] of documents) {
     const route = file === '404.html' ? '/404.html' : '/' + file.replace(/index\.html$/, '');
@@ -314,7 +332,7 @@ export function checkSite({ root = rootDir, dist = join(root, 'website/dist'), l
       const fresh = nodes.find(node => node.attrs.id === 'releases');
       check(fresh && text(fresh.inner).includes('Fresh from the repo') && (verified || /not released yet/i.test(text(fresh.inner))), file, 'Fresh from the repo must say not released yet');
       check(!/your agent keeps working/i.test(text(hero)), file, 'forbidden hero headline');
-      if (!live) check(withoutSourceCommit(bytes.get(file)) === withoutSourceCommit(readFileSync(join(root, 'website/mock/index.html'))), file, 'default landing differs from saved mock');
+      if (!live) check(withoutSourceCommit(bytes.get(file)) === bundle.mockBytes, file, 'default landing differs from saved mock');
     } else if (file !== '404.html') {
       const crumb = tags('nav').find(node => node.attrs['aria-label'] === 'Breadcrumb');
       const visible = crumb ? parseHtml(crumb.inner).filter(node => node.name === 'a' || node.name === 'span' && node.attrs['aria-hidden'] !== 'true').map(node => text(node.inner)) : [];
@@ -341,9 +359,13 @@ export function checkSite({ root = rootDir, dist = join(root, 'website/dist'), l
       && png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630, 'assets/social-preview.png', 'expected a 1200 x 630 PNG');
   }
   const hashes = attempt('privacy', () => {
-    const lines = readFileSync(termsFile, 'utf8').trim().split(/\r?\n/);
+    const raw = readFileSync(termsFile, 'utf8');
+    if (raw === cachedTermsRaw && cachedTermsSet) return cachedTermsSet;
+    const lines = raw.trim().split(/\r?\n/);
     if (!lines.length || lines.some(line => !/^[a-f\d]{64}$/.test(line)) || !same(lines, [...new Set(lines)].sort())) throw Error('invalid term hash file');
-    return new Set(lines);
+    cachedTermsRaw = raw;
+    cachedTermsSet = new Set(lines);
+    return cachedTermsSet;
   });
   for (const [file, value] of texts) {
     const privateText = value + '\n' + text(value);

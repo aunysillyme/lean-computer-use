@@ -73,7 +73,7 @@ function commandSegments(command) {
 
 export function isDeskCommand(command) {
   if (typeof command !== 'string') return false;
-  return commandSegments(command).some(segment => ['desk', 'desk-read', 'desk-clean'].includes(firstWord(segment).value.split('/').pop()));
+  return commandSegments(command).some(segment => ['desk', 'desk-read', 'desk-clean', 'desk-reap'].includes(firstWord(segment).value.split('/').pop()));
 }
 
 export function transcriptFiles(directory) {

@@ -147,7 +147,12 @@ def ensure_driver():
         time.sleep(min(0.1, max(0, deadline - time.monotonic())))
 
 
+TOOL_NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
+
+
 def call(tool, args, timeout=30):
+    if not isinstance(tool, str) or not TOOL_NAME.fullmatch(tool) or tool.startswith("-"):
+        raise DeskError("invalid driver tool name")
     ensure_driver()
     try:
         result = subprocess.run(
@@ -226,7 +231,11 @@ def resolve(bid):
         window = max(visible, key=window_rank) if visible else None
         pid = launch.get("pid") or detail.get("pid")
         if not rc and type(pid) is int and pid > 0 and window:
-            cache[bid] = {"pid": pid, "window_id": window["window_id"]}
+            name = launch.get("name") or detail.get("name")
+            entry = {"pid": pid, "window_id": window["window_id"]}
+            if isinstance(name, str) and name.strip():
+                entry["name"] = name
+            cache[bid] = entry
             save_json(cache, filename=CACHE, prefix="apps")
             return pid, window["window_id"], False
         error = str(launch.get("error") or "").lower()
@@ -281,6 +290,8 @@ def redact(value):
     if isinstance(value, list):
         return [redact(v) for v in value]
     if isinstance(value, str):
+        if "AXSecureTextField" not in value:
+            return "\n".join(value.splitlines())
         # A node runs from its node-start line to the next one. If any line of it names
         # AXSecureTextField, whether before or after the value, every line of the node is
         # replaced (one output line per input line, so line-aligned callers keep working).

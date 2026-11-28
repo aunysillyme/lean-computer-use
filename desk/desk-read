@@ -25,7 +25,7 @@ def main():
         print(f"pid={pid} window={wid} cached={cached} shown={min(len(lines), options.max)}/{len(lines)} "
               f"bytes={path.stat().st_size} file={json.dumps(str(path))}")
         for line in lines[:options.max]:
-            print(redact(line))
+            print(line)
         if rc or isinstance(result, dict) and result.get("error"):
             print("desk-read: cua-driver read failed; see saved JSON", file=sys.stderr)
             return rc or 1

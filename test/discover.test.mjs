@@ -9,7 +9,7 @@ const pkg = JSON.parse(read('package.json'));
 const settings = read('REPO_SETTINGS.md');
 const readme = read('README.md');
 const setting = name => settings.split('\n').find(line => line.startsWith(`| ${name} |`))?.split('|')[2].trim();
-const topics = ['agent-skills', 'claude-code', 'computer-use', 'native-apps', 'macos', 'cua-driver', 'cua', 'token-efficiency', 'subagents', 'accessibility', 'cli', 'npm', 'developer-tools', 'ai-agents', 'macos-automation'];
+const topics = ["agent-skills", "claude-code", "computer-use", "native-apps", "macos", "cua-driver", "cua", "token-efficiency", "subagents", "accessibility", "cli", "developer-tools", "ai-agents", "macos-automation", "mcp", "claude-skills", "coding-agents", "desktop-automation", "claude-code-hooks", "gui-agent"];
 
 test('discovery description and homepage agree across public metadata', () => {
   assert.equal(facts.description, 'Background Mac computer control for AI agents: desk tools, a fresh runner subagent, retry guards and a transcript token meter, installed with one command');
@@ -17,20 +17,20 @@ test('discovery description and homepage agree across public metadata', () => {
   assert.equal(pkg.description, facts.description);
   assert.equal(setting('About description'), facts.description);
   assert.ok(readme.includes(`| **lean-computer-use** | ${facts.description} |`));
-  assert.equal(facts.homepage, 'https://www.npmjs.com/package/lean-computer-use');
+  assert.equal(facts.homepage, 'https://lean-computer-use.aunysillyme.dev');
   assert.equal(pkg.homepage, facts.homepage);
   assert.equal(setting('Website'), facts.homepage);
 });
 
 test('discovery topics and keywords share the search terms', () => {
   assert.deepEqual(facts.topics, topics);
-  assert.ok(facts.topics.length <= 20);
+  assert.equal(facts.topics.length, 20);
   for (const topic of facts.topics) {
     assert.ok(topic.length <= 50, topic);
     assert.match(topic, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     assert.ok(pkg.keywords.includes(topic), topic);
   }
-  assert.deepEqual(facts.keywords, [...topics, 'mac-automation', 'background-computer-use']);
+  assert.deepEqual(facts.keywords, [...topics, 'npm', 'mac-automation', 'background-computer-use', 'gui-automation', 'computer-use-agent', 'token-optimization', 'applescript']);
   assert.deepEqual(pkg.keywords, facts.keywords);
   assert.deepEqual(setting('Topics').split(', '), facts.topics);
 });

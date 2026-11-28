@@ -111,7 +111,7 @@ test('landing cards and action buttons start with a decorative border ray', t =>
   const header = html.match(/<header\b[^]*?<\/header>/)[0];
   assert.doesNotMatch(header.replace(/<div class="projects-popup"[\s\S]*?<\/ul><\/div><\/div>/, ''), /card-trace/);
   const links = header.match(/<a class="projects-popup__link"[\s\S]*?<\/a>/g) || [];
-  assert.equal(links.length, 8);
+  assert.equal(links.length, JSON.parse(read(root, '.repo-build/set.json')).rows.length);
   for (const link of links) {
     assert.match(link, /class="card-trace"/);
     assert.match(link, /https:\/\/[a-z-]+\.aunysillyme\.dev/);

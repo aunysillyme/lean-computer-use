@@ -956,3 +956,24 @@ def test_driver_started_by_desk_is_leased_for_this_session(monkeypatch, tmp_path
     monkeypatch.setattr(resolver, "driver_status", lambda timeout=5: True)
     resolver.ensure_driver()
     assert len(seen) == 1
+
+
+def test_resolve_caches_launch_name_for_desk_clean(cleanup):
+    cleanup.state.joinpath("apps.json").unlink()
+    launched = dict(cleanup.launch(), name="Calculator")
+    cleanup.set_responses("launch_app", launched)
+    act = cleanup.run("desk", "press_key", '{"key":"Escape"}')
+    assert act.returncode == 0, act.stderr
+    cache = json.loads((cleanup.state / "apps.json").read_text())
+    assert cache[BUNDLE]["name"] == "Calculator"
+    cleanup.log.unlink(missing_ok=True)
+    (cleanup.root / "driver.jsonl").write_text("")
+    cleaned = cleanup.run("desk-clean", "--launched-by-run")
+    assert cleaned.returncode == 0, cleaned.stderr
+    assert "app=quit" in cleaned.stdout
+
+
+def test_invalid_driver_tool_name_exits_two_without_driver_call(desktop):
+    result = desktop.run("desk", "--help-flag", "{}")
+    assert result.returncode == 2
+    assert not desktop.log.exists()

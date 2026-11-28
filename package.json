@@ -3,16 +3,78 @@
   "version": "0.1.5",
   "description": "Background Mac computer control for AI agents: desk tools, a fresh runner subagent, retry guards and a transcript token meter, installed with one command",
   "type": "module",
-  "bin": { "lean-computer-use": "bin/lean-computer-use.mjs" },
-  "engines": { "node": ">=22" },
+  "bin": {
+    "lean-computer-use": "bin/lean-computer-use.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "license": "MIT",
   "author": "Auny LLC",
-  "homepage": "https://www.npmjs.com/package/lean-computer-use",
-  "repository": { "type": "git", "url": "git+https://github.com/aunysillyme/lean-computer-use.git" },
-  "bugs": { "url": "https://github.com/aunysillyme/lean-computer-use/issues" },
+  "homepage": "https://lean-computer-use.aunysillyme.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aunysillyme/lean-computer-use.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aunysillyme/lean-computer-use/issues"
+  },
   "funding": "https://github.com/sponsors/aunysillyme",
-  "keywords": ["agent-skills", "claude-code", "computer-use", "native-apps", "macos", "cua-driver", "cua", "token-efficiency", "subagents", "accessibility", "cli", "npm", "developer-tools", "ai-agents", "macos-automation", "mac-automation", "background-computer-use"],
-  "files": ["bin/", "src/", "skills/", "agents/", "briefs/", "desk/desk", "desk/desk-read", "desk/desk-clean", "desk/desk-reap", "desk/_resolve.py", "desk/_lease.py", "desk/README.md", "desk/exit-codes.json", "hooks/*.py", "hooks/*.sh", "hooks/settings-snippet.json", "hooks/README.md", "docs/*.md", "*.md", "LICENSE", "llms.txt", "proof/results.json", "scripts/proof.mjs", "scripts/proof-data.mjs"],
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "computer-use",
+    "native-apps",
+    "macos",
+    "cua-driver",
+    "cua",
+    "token-efficiency",
+    "subagents",
+    "accessibility",
+    "cli",
+    "developer-tools",
+    "ai-agents",
+    "macos-automation",
+    "mcp",
+    "claude-skills",
+    "coding-agents",
+    "desktop-automation",
+    "claude-code-hooks",
+    "gui-agent",
+    "npm",
+    "mac-automation",
+    "background-computer-use",
+    "gui-automation",
+    "computer-use-agent",
+    "token-optimization",
+    "applescript"
+  ],
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "agents/",
+    "briefs/",
+    "desk/desk",
+    "desk/desk-read",
+    "desk/desk-clean",
+    "desk/desk-reap",
+    "desk/_resolve.py",
+    "desk/_lease.py",
+    "desk/README.md",
+    "desk/exit-codes.json",
+    "hooks/*.py",
+    "hooks/*.sh",
+    "hooks/settings-snippet.json",
+    "hooks/README.md",
+    "docs/*.md",
+    "*.md",
+    "LICENSE",
+    "llms.txt",
+    "proof/results.json",
+    "scripts/proof.mjs",
+    "scripts/proof-data.mjs"
+  ],
   "scripts": {
     "test": "node --test",
     "test:py": "python3 -m pytest -q desk/tests hooks/tests",
@@ -21,5 +83,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "proof": "node scripts/proof.mjs"
   },
-  "devDependencies": { "@types/node": "22.20.5", "typescript": "7.0.2" }
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "7.0.2"
+  }
 }
