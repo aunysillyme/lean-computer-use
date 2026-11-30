@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-11-29
+
 ### Fixed
 
 - Cache the launched app name during `desk` resolution so `desk-clean --launched-by-run` can quit a run-opened app without a duplicate `--app-name` flag.
@@ -99,7 +101,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Installer, owned-file uninstall, environment doctor and transcript measurement.
 - Package proof, privacy checks and repository workflows.
 
-[Unreleased]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/aunysillyme/lean-computer-use/compare/v0.1.2...v0.1.3

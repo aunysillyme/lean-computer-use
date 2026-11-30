@@ -175,9 +175,9 @@ The npm package includes the receipts and proof scripts; regeneration uses the s
 <!-- proof:start -->
 | Measurement | Value | Measured | Expires |
 |---|---|---|---|
-| Runtime dependencies | 0 packages | 2026-11-28 | 2027-02-26 |
-| Fixture main median | 200 tokens | 2026-11-28 | 2027-02-26 |
-| Documented desk exits covered | 11 exit codes | 2026-11-28 | 2027-02-26 |
+| Runtime dependencies | 0 packages | 2026-11-30 | 2027-02-28 |
+| Fixture main median | 200 tokens | 2026-11-30 | 2027-02-28 |
+| Documented desk exits covered | 11 exit codes | 2026-11-30 | 2027-02-28 |
 <!-- proof:end -->
 
 ## Common questions
