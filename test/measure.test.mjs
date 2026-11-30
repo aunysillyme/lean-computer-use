@@ -61,7 +61,7 @@ test('measure zero steps has one clear line and malformed input is counted', t =
 });
 
 test('desk command matching recognizes command segments and rejects mentions', () => {
-  for (const value of ['desk example.app click {}', 'desk-read example.app', 'desk-clean example.app', 'true && desk example.app click {}', '"/tools/desk" example.app click {}']) assert.equal(isDeskCommand(value), true, value);
+  for (const value of ['desk example.app click {}', 'desk-read example.app', 'desk-clean example.app', 'desk-reap cleanup --apply', 'true && desk example.app click {}', '"/tools/desk" example.app click {}']) assert.equal(isDeskCommand(value), true, value);
   for (const value of ['echo desk example.app', 'desktop example.app', 'deskish', 'cat desk-read']) assert.equal(isDeskCommand(value), false, value);
 });
 

@@ -41,6 +41,7 @@ Computer use for AI agents, with Claude Code as the supported host.
 - [lean-browser-use](https://github.com/aunysillyme/lean-browser-use): Cut Claude Code browser use cost 3% to 25% (about 14% in 2 runs): fresh runner subagent, bulk reads, 3 guards and a token meter. One npx command.
 - [decompose](https://github.com/aunysillyme-dev/aunx-decompose): Task planner and wave checker for AI coding agents: splits prompts into checkable units and parallel waves, rejecting cycles and overlapping writes
 - [aunx-skills](https://github.com/aunysillyme-dev/aunx-skills): Ten standalone agent skills for Claude Code, Codex, Cursor and Gemini CLI: full output keeper, number guard, docs fetch ladder, rename sweep and more
+- [stack](https://github.com/aunysillyme-dev/stack): AI tools list for everything you build with AI: curated stacks of tools, models and workflows as open JSON. Video and design live, more coming.
 <!-- set:end -->
 
 ## Optional
@@ -48,4 +49,5 @@ Computer use for AI agents, with Claude Code as the supported host.
 - [Credits](https://github.com/aunysillyme/lean-computer-use/blob/v0.1.5/CREDITS.md): See upstream sources.
 - [Provenance](https://github.com/aunysillyme/lean-computer-use/blob/v0.1.5/docs/PROVENANCE.md): Trace borrowed techniques.
 - [Contributing](https://github.com/aunysillyme/lean-computer-use/blob/v0.1.5/CONTRIBUTING.md): Improve the package.
+- [Product site](https://lean-computer-use.aunysillyme.dev): Guides, proof and release notes.
 - [npm package](https://www.npmjs.com/package/lean-computer-use): Package and command.

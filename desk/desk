@@ -18,10 +18,14 @@ def main():
             raise ValueError("tool arguments must be a JSON object")
         rc, result, pid, wid, cached = run_tool(options.bundle_id, options.tool, args)
         path = save_json(result, prefix=options.tool)
-        clean = redact(result)
-        keep = {k: clean[k] for k in ("effect", "error", "message") if isinstance(clean, dict) and k in clean}
+        secure_top = isinstance(result, dict) and any(
+            isinstance(v, str) and v.strip() == "AXSecureTextField" for v in result.values()
+        )
+        raw_keep = {} if not isinstance(result, dict) or secure_top else {
+            k: result[k] for k in ("effect", "error", "message") if k in result
+        }
         print(json.dumps(redact({"tool": options.tool, "rc": rc, "pid": pid, "window_id": wid,
-                                 "cached": cached, "file": str(path), **keep}), ensure_ascii=False))
+                                 "cached": cached, "file": str(path), **raw_keep}), ensure_ascii=False))
         return rc or (1 if isinstance(result, dict) and result.get("error") else 0)
     except (DeskError, ValueError, OSError) as error:
         # JSON decode messages do not include the source document.

@@ -33,6 +33,7 @@ export function llmsSource(root) {
     link('AGENTS.md', 'Use and contribute.'), link('desk/README.md', 'Run and verify desk tools.'), '',
     '<!-- set:start -->', '<!-- set:end -->', '', '## Optional', '',
     link('CREDITS.md', 'See upstream sources.'), link('docs/PROVENANCE.md', 'Trace borrowed techniques.'), link('CONTRIBUTING.md', 'Improve the package.'),
+    `- [Product site](${facts.homepage}): Guides, proof and release notes.`,
     '- [npm package](https://www.npmjs.com/package/lean-computer-use): Package and command.', '',
   ].join('\n');
 }

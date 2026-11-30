@@ -122,10 +122,12 @@ export function validateTools(root, tools) {
   }
 }
 
+const flagSet = text => text instanceof Set ? text : new Set(String(text).match(/(?<![\w-])--?[a-zA-Z][a-zA-Z0-9-]*/g) || []);
+
 export function validateCommand(command, documented, label = 'code block') {
   if (!/^(?:npx lean-computer-use|desk-read|desk-clean|desk)(?:\s|$)/.test(command)) return;
   const words = command.match(/"(?:\\.|[^"\\])*"|'[^']*'|[^\s]+/g) || [];
-  const flags = new Set(documented.match(/(?<![\w-])--?[a-zA-Z][a-zA-Z0-9-]*/g) || []);
+  const flags = flagSet(documented);
   for (const word of words) {
     const flag = word.replace(/^['"]|['"]$/g, '').match(/^(--?[a-zA-Z][^=\s]*)(?:=|$)/)?.[1];
     requireFact(!flag || flags.has(flag), `Undocumented flag for ${label}: ${flag}`);
@@ -138,12 +140,20 @@ export function commandEvidence(root, tools) {
     return entry.isDirectory() ? docs(file) : entry.isFile() && file.endsWith('.md') ? [file] : [];
   });
   const common = ['README.md', ...docs('docs')].map(file => read(root, file)).join('\n');
+  const groups = {
+    'npx lean-computer-use': ['installer', 'doctor', 'measure'],
+    'desk-read': ['read'],
+    'desk-clean': ['clean'],
+    desk: ['desk'],
+  };
+  const byName = new Map(Object.entries(groups).map(([key, ids]) => [
+    key,
+    flagSet(common + '\n' + [...new Set(tools.filter(tool => ids.includes(tool.id)).flatMap(tool => tool.source))]
+      .map(file => read(root, file)).join('\n')),
+  ]));
   return command => {
-    const name = command.match(/^(npx lean-computer-use|desk-read|desk-clean|desk)(?:\s|$)/)?.[1];
-    const ids = name === 'npx lean-computer-use' ? ['installer', 'doctor', 'measure']
-      : name === 'desk-read' ? ['read'] : name === 'desk-clean' ? ['clean'] : ['desk'];
-    return common + '\n' + [...new Set(tools.filter(tool => ids.includes(tool.id)).flatMap(tool => tool.source))]
-      .map(file => read(root, file)).join('\n');
+    const name = command.match(/^(npx lean-computer-use|desk-read|desk-clean|desk)(?:\s|$)/)?.[1] || 'desk';
+    return byName.get(name);
   };
 }
 
