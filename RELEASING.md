@@ -21,7 +21,7 @@ Each step is marked R (reversible) or I (irreversible). Run them in this order, 
 The repository goes public first and no billing change is needed: public repositories run Actions free, so CI first runs after the flip.
 
 1. I: Flip the repository public: `gh repo edit aunysillyme/lean-computer-use --visibility public --accept-visibility-change-consequences`.
-2. R: Apply the public-only settings, then read each back into [REPO_SETTINGS.md](REPO_SETTINGS.md): private vulnerability reporting, secret scanning and push protection, Dependabot alerts and security updates, branch protection requiring the aggregate `Repository checks` status with no force pushes, and the required reviewer `aunysillyme` on the `release` environment (already created with its `v*` tag policy).
+2. R: Apply the public-only settings, then read each back into [REPO_SETTINGS.md](REPO_SETTINGS.md): private vulnerability reporting, secret scanning and push protection, Dependabot alerts and security updates, and branch protection requiring the aggregate `Repository checks` status with no force pushes. The `release` environment already exists with its `v*` tag policy and no required reviewer.
 3. R: Push a no-op commit and confirm `Repository checks` is green on the public repository before any publish.
 4. I: Claim the name by publishing the first version by hand: `npm login` with the security key, then `npm publish ./lean-computer-use-0.1.0.tgz --access public` from the verified tarball. This publish carries no provenance.
 5. R: Configure npm Trusted Publishing (npm 11.15 or newer; the package must already exist): `npm trust github lean-computer-use --file release.yml --repo aunysillyme/lean-computer-use --env release --allow-publish`. The configuration expires unless it completes one successful trusted publish within 2 days, so plan the next release (0.1.1) inside that window.
@@ -29,9 +29,9 @@ The repository goes public first and no billing change is needed: public reposit
 
 ## Publish and verify
 
-After explicit owner approval, tag `vX.Y.Z` matching `package.json` and push the tag. A tag is I: it starts the release workflow.
+Tag `vX.Y.Z` matching `package.json` and push the tag. A tag is I: it starts the release workflow.
 The verification job tests the tagged source, checks generated files, packs once and smoke-installs that exact tarball.
-The publish job alone receives identity-token permission, runs in the `release` environment (waiting for the reviewer) and publishes the downloaded tarball with provenance.
+The publish job alone receives identity-token permission, runs in the `release` environment (`v*` tags only, no required reviewer) and publishes the downloaded tarball with provenance.
 It uses Node 24 and exact npm 12.2.0 with no stored registry token.
 When the version is already on the registry (the hand-published 0.1.0), the publish step reports it and exits without publishing, so tagging `v0.1.0` after step 4 records the release without a second publish.
 
