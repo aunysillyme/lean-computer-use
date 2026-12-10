@@ -15,7 +15,7 @@ Security, protection, website and npm registry settings were read back on 2026-1
 | Secret scanning and push protection | Enabled | Both enabled (read 2026-11-10) |
 | Actions permissions | Read contents by default; publish identity only in publish job; require full-SHA action pins; do not allow Actions to approve pull requests | Default workflow token read-only; full-SHA pinning required; Actions cannot approve pull requests (read 2026-11-10); identity token held only by the publish job (`test/release-workflow.test.mjs`) |
 | Release tag ruleset | Active `Protect release tags` ruleset on `refs/tags/v*`, blocking updates and deletions | Active and blocking updates and deletions (read 2026-11-10) |
-| Release environment | Environment `release`: deployments from `v*` tags only, required reviewer aunysillyme | Read back 2026-10-25: reviewer aunysillyme, tag policy `v*` |
+| Release environment | Environment `release`: deployments from `v*` tags only, no required reviewer | Read back 2026-12-09: no reviewer, tag policy `v*` (2026-10-25: reviewer aunysillyme) |
 | Dependabot alerts and security updates | Enabled | Both enabled (read 2026-11-10) |
 | Code scanning | CodeQL default setup | Configured (read 2026-11-10) |
 | npm Trusted Publisher | aunysillyme / lean-computer-use / release.yml / environment `release` | Verified on `0.1.5` (`npm view lean-computer-use dist.attestations` present, published 2026-11-13; read 2026-11-28) |
