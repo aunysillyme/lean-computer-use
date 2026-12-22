@@ -95,3 +95,19 @@ test('measure unifies split native content and handles absent usage', t => {
   assert.equal(measureTranscripts({ projectsDir: root }).main.steps, 2);
   assert.equal(measureTranscripts({ projectsDir: root }).main.total, 50);
 });
+
+test('split messages keep subagent attribution regardless of usage or line order', t => {
+  const root = temp(t);
+  const tool = { type: 'assistant', isSidechain: true, message: { id: 'split',
+    content: [{ type: 'tool_use', name: 'mcp__cua-driver__click' }], usage: { input_tokens: 10 } } };
+  for (const input_tokens of [10, 90]) {
+    const usage = { type: 'assistant', message: { id: 'split', content: [], usage: { input_tokens } } };
+    for (const rows of [[tool, usage], [usage, tool]]) {
+      write(root, 'split.jsonl', rows.map(row => JSON.stringify(row)).join('\n'));
+      const result = measureTranscripts({ projectsDir: root });
+      assert.equal(result.main.steps, 0);
+      assert.equal(result.subagent.steps, 1);
+      assert.equal(result.subagent.total, input_tokens);
+    }
+  }
+});

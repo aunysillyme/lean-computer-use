@@ -52,7 +52,10 @@ export function repoApiUrl(repo, endpoint) {
   if (typeof repo !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo) || repo.includes('..')) {
     throw Error('Invalid GITHUB_REPOSITORY format.');
   }
-  if (typeof endpoint !== 'string' || endpoint && !endpoint.startsWith('/') || endpoint.startsWith('//') || endpoint.includes('..')) {
+  // GitHub separates two commit IDs with three dots in both comparisons above.
+  const comparison = /^\/compare\/[a-f0-9]{40}\.\.\.[a-f0-9]{40}(?:\?per_page=100)?$/;
+  if (typeof endpoint !== 'string' || endpoint && !endpoint.startsWith('/') || endpoint.startsWith('//') ||
+      (endpoint.includes('..') && !comparison.test(endpoint))) {
     throw Error('Invalid GitHub API endpoint.');
   }
   const prefix = `/repos/${repo}`;

@@ -28,6 +28,7 @@ Keep the runtime dependency count at zero.
 Use JavaScript ESM with TypeScript checkJs and Python standard library for desk and hook code.
 Use fake executables and synthetic transcripts in tests; do not drive a real desktop from the test suite.
 Keep secrets, local home paths, personal contact details and private names out of files, filenames and commit messages.
+Commit messages and PR text describe the change only. No internal tracker ids.
 Use plain words and positive framing, with no em dashes.
 Our own named tools use the `aun-` prefix where a plain name is not enough.
 

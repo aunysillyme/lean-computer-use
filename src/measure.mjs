@@ -137,9 +137,12 @@ export function measureTranscripts(options = {}) {
       const reread = number(usage.cache_creation_input_tokens) + number(usage.cache_read_input_tokens);
       const id = typeof message.id === 'string' && message.id ? message.id : `${path}:${lineIndex}`;
       const current = messages.get(id);
-      const value = { total, reread, native: native || current?.native || false, sidechain: Boolean(entry.isSidechain) };
-      if (!current || total > current.total) messages.set(id, value);
-      else if (native) current.native = true;
+      const counts = !current || total > current.total ? { total, reread } : current;
+      messages.set(id, {
+        ...counts,
+        native: native || Boolean(current?.native),
+        sidechain: Boolean(entry.isSidechain || current?.sidechain),
+      });
     }
   }
   const values = [...messages.values()].filter(message => message.native);
