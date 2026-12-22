@@ -49,3 +49,16 @@ test('repoApiUrl confines requests to api.github.com and the target repository',
     assert.throws(() => repoApiUrl('aunysillyme/lean-computer-use', badEndpoint));
   }
 });
+
+test('proof refresh accepts both GitHub comparisons between full commit IDs', () => {
+  const repo = 'aunysillyme/lean-computer-use';
+  const base = 'a'.repeat(40);
+  const head = 'b'.repeat(40);
+  for (const suffix of ['?per_page=100', '']) {
+    const endpoint = `/compare/${base}...${head}${suffix}`;
+    assert.equal(repoApiUrl(repo, endpoint).href, `https://api.github.com/repos/${repo}${endpoint}`);
+  }
+  for (const endpoint of [`/compare/${base}..${head}`, `/compare/main...${head}`, `/other/${base}...${head}`]) {
+    assert.throws(() => repoApiUrl(repo, endpoint), /Invalid GitHub API endpoint/);
+  }
+});
